@@ -28,6 +28,19 @@ const ok = (id: string, name: string) => {
 
 // [품목, 상품 이름, 통과해야 하나]
 const CASES: [string, string, boolean][] = [
+  ['rice', '전남 무안군 차좁쌀, 1kg, 1개', false], // 11/30
+  ['rice', '여람농협 강원도 찰 옥수수쌀, 건조, 1kg, 2팩', false], // 11/30
+  ['cabbage-head', '미니방울양배추, 200g, 1봉', false], // 11/30
+  ['cabbage-head', '무안 깐 양배추, 2-3통, 3kg, 1개', true],
+  ['red-pepper', '베트남고추 빨간고추, 100g, 1개', false], // 11/30
+  ['red-pepper', '국내산 못난이 홍고추, 2kg, 1박스', true],
+  ['pork-rib', '한돈 등갈비, 1kg, 1개', true], // 11/30: 0개라 넓힘
+  ['pork-rib', '스페인산 냉동 등갈비, 2kg', false],
+  ['pork-rib', '쪽갈비 냉동, 2kg', false],
+  ['pork-rib', '바베큐 등갈비, 500g', false],
+  ['dried-pepper', '영양 청결고추, 1kg', true], // 11/30
+  ['dried-pepper', '국산 햇 고추 3근, 1박스', true],
+  ['dried-pepper', '국내산 청양고추, 1kg, 1개', false],
   ['perilla', '시소잎 일본 깻잎, 10g, 3팩', false], // 11/23
   ['perilla', '국내산 깻잎, 1kg, 1박스', true],
   ['peanut', '그대로푸드 튀김땅콩 비너스땅콩, 1kg, 4개', false],
@@ -306,6 +319,7 @@ for (const [n, want] of [
   ['기절반찬 수제 진미채볶음 오징어채 무침, 300g, 2개', true],
   ['한춘섭 명장의 비법 만능시래기, 150g, 5개', false], // 11/20
   ['오아시스 모둠나물 3종, 국내산 100%, 300g, 1개', true],
+  ['광천 새우추젓, 150g, 1개', false], // 11/30
 ] as [string, boolean][])
   if (!new RegExp(BANCHAN_NOT, 'i').test(n) !== want) fail(`반찬 시험 실패: ${n} (기대 ${want})`);
 
