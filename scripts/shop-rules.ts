@@ -209,6 +209,13 @@ const CASES: [string, string, boolean][] = [
   ['squid', '국내산 손질 갑오징어, 400g, 2-3미, 1개', false],
   ['squid', '한잔푸드 국내산 동해안 활 오징어, 1kg, 1개', true],
   ['scallop', '물고기삼촌 자숙 가리비살, 1kg, 1개', false],
+  ['grape', '씨없는 크림슨 적포도, 1kg, 1박스', false], // 12/01
+  ['grape', '국내산 캠벨 포도, 2kg, 1박스', true],
+  ['mussel', '통영 깐 홍합살, 급냉, 500g, 1팩', false], // 12/01
+  ['dried-pepper', '국산 햇 건고추 고춧가루용, 3kg, 1개', true], // 12/01
+  ['dried-pepper', '영양 태양초 고추가루용 마른고추, 600g', true],
+  ['dried-pepper', '국산 태양초 고춧가루, 1kg, 1개', false],
+  ['dried-pepper', '태양초 고추 분말, 500g', false],
   ['lettuce', '투뿔농부 로메인 상추, 4kg, 1박스', false],
   ['lettuce', '무농약 적상추, 120g, 1개', true],
   ['almond', '햇 아몬드슬라이스, 500g, 1개', false],
