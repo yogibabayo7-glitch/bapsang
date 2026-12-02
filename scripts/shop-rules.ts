@@ -28,6 +28,8 @@ const ok = (id: string, name: string) => {
 
 // [품목, 상품 이름, 통과해야 하나]
 const CASES: [string, string, boolean][] = [
+  ['rice', '닥터밀리브 국내산 100 저당쌀, 1kg, 1개', false], // 12/02
+  ['rice', '햅쌀 백진주쌀, 10kg, 2박스', true], // 12/02
   ['rice', '전남 무안군 차좁쌀, 1kg, 1개', false], // 11/30
   ['rice', '여람농협 강원도 찰 옥수수쌀, 건조, 1kg, 2팩', false], // 11/30
   ['cabbage-head', '미니방울양배추, 200g, 1봉', false], // 11/30
