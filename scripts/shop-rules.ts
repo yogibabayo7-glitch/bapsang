@@ -28,6 +28,12 @@ const ok = (id: string, name: string) => {
 
 // [품목, 상품 이름, 통과해야 하나]
 const CASES: [string, string, boolean][] = [
+  ['mixed-grain', '유기농 저당 10곡, 800g, 1개', false], // 12/04
+  ['mixed-grain', '국산 혼합 17곡, 1kg, 2개', true],
+  ['laver', '예맛 구운 감태김, 4g, 12봉, 2개', false], // 12/04
+  ['laver', '예맛 두번 구운 김밥김, 66g, 10매, 3봉, 1개', true],
+  ['pork-belly', '파파네정육점 벽돌 삼겹살, 4kg, 1개', false], // 12/04
+  ['pork-belly', '한돈 벽돌 삼겹살, 2kg', true],
   ['rice', '닥터밀리브 국내산 100 저당쌀, 1kg, 1개', false], // 12/02
   ['rice', '햅쌀 백진주쌀, 10kg, 2박스', true], // 12/02
   ['rice', '전남 무안군 차좁쌀, 1kg, 1개', false], // 11/30
