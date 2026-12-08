@@ -28,6 +28,17 @@ const ok = (id: string, name: string) => {
 
 // [품목, 상품 이름, 통과해야 하나]
 const CASES: [string, string, boolean][] = [
+  ['bell-pepper', '푸오리 디 부스타 구운 피망, 100g, 1개', false], // 12/08
+  ['bell-pepper', '국내산 피망 반홍 혼합, 10kg, 1개', true],
+  ['pork-belly', 'FlyFarm 보리먹인 숙성 흑돼지 벌집삼겹살, 1kg, 4개', false], // 12/08
+  ['pork-belly', '보리먹인 한돈 삼겹살, 500g', true],
+  ['us-beef', '수입 우육 5종세트, 안심 200g + 소갈비살 200g + 우삼겹 200g + 업진살 200g + 부채살 200g, 1세트', false], // 12/08
+  ['us-beef', '미국산 소 갈비살, 200g, 5개', true],
+  ['squid', '무라사키 대왕오징어 몸채, 2kg, 1개', false], // 12/08
+  ['shrimp', '자연산 민물새우, 육수용, 400g, 4개', false], // 12/08
+  ['shrimp', '국내산 김장용 생새우, 2kg, 1세트', true],
+  ['mussel', '국내산 자숙 피홍합, 1kg, 1개', false], // 12/08
+  ['mussel', '국내산 다듬이 피홍합 특품, 10kg, 1개', true],
   ['mixed-grain', '유기농 저당 10곡, 800g, 1개', false], // 12/04
   ['mixed-grain', '고대곡물 루피니빈, 1kg, 5개', false], // 12/07
   ['grape', '블랙사파이어 가지포도, 2kg, 1팩', false], // 12/07

@@ -143,7 +143,8 @@ export const CATALOG: CatalogEntry[] = [
   { id: 'pollack', name: '명태', emoji: '🐟', cat: 'fish', code: '615', kind: '04', rank: ['20', '21'], season: [12, 1, 2] },
   { id: 'spanish-mackerel', name: '삼치', emoji: '🐟', cat: 'fish', code: '616', kind: '*', season: [11, 12, 1, 2] },
   { id: 'saury', name: '꽁치', emoji: '🐟', cat: 'fish', code: '612', kind: '*' },
-  { id: 'squid', name: '오징어', emoji: '🦑', cat: 'fish', code: '619', kind: '03', rank: ['20', '21'], season: [7, 8, 9, 10] },
+  // 12/08: 03(연근해 신선)은 조사하는 날이 들쭉날쭉해 냉동 값과 비교되며 하루 +53%로 보였음 → 꾸준히 조사되는 05(원양 냉동)로 고정
+  { id: 'squid', name: '오징어', emoji: '🦑', cat: 'fish', code: '619', kind: '05', rank: ['20', '21'], season: [7, 8, 9, 10] },
   { id: 'octopus', name: '낙지', emoji: '🐙', cat: 'fish', code: '664', kind: '*' },
   { id: 'shrimp', name: '새우', emoji: '🦐', cat: 'fish', code: '654', kind: '*', season: [9, 10, 11] },
   { id: 'crab', name: '꽃게', emoji: '🦀', cat: 'fish', code: '656', kind: '00', season: [4, 5, 9, 10] },
