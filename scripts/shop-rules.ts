@@ -61,6 +61,9 @@ const CASES: [string, string, boolean][] = [
   ['cabbage-head', '무안 깐 양배추, 2-3통, 3kg, 1개', true],
   ['red-pepper', '베트남고추 빨간고추, 100g, 1개', false], // 11/30
   ['red-pepper', '국내산 못난이 홍고추, 2kg, 1박스', true],
+  ['chicken', '페르디가오 닭정육 뼈없는 닭다리살, 2kg, 1팩', false], // 12/09: 브라질산
+  ['chicken', '브라질산 냉동 닭다리살, 2kg', false],
+  ['chicken', '국내산 신선 냉장 순살 닭다리살정육, 2kg, 1팩', true],
   ['pork-rib', '한돈 등갈비, 1kg, 1개', true], // 11/30: 0개라 넓힘
   ['pork-rib', '스페인산 냉동 등갈비, 2kg', false],
   ['pork-rib', '쪽갈비 냉동, 2kg', false],
