@@ -61,6 +61,8 @@ const CASES: [string, string, boolean][] = [
   ['cabbage-head', '무안 깐 양배추, 2-3통, 3kg, 1개', true],
   ['red-pepper', '베트남고추 빨간고추, 100g, 1개', false], // 11/30
   ['red-pepper', '국내산 못난이 홍고추, 2kg, 1박스', true],
+  ['shine-muscat', '써니돌체 레드 샤인 적샤인머스켓 적포도, 3-5수 내외, 2kg, 1박스', false], // 12/11
+  ['shine-muscat', '샤인머스켓 생과, 로얄과, 3-5수, 2kg 내외, 1개', true],
   ['chicken', '페르디가오 닭정육 뼈없는 닭다리살, 2kg, 1팩', false], // 12/09: 브라질산
   ['chicken', '브라질산 냉동 닭다리살, 2kg', false],
   ['chicken', '국내산 신선 냉장 순살 닭다리살정육, 2kg, 1팩', true],
@@ -358,6 +360,8 @@ for (const [n, want] of [
   ['한춘섭 명장의 비법 만능시래기, 150g, 5개', false], // 11/20
   ['오아시스 모둠나물 3종, 국내산 100%, 300g, 1개', true],
   ['광천 새우추젓, 150g, 1개', false], // 11/30
+  ['이장네 맵청이 청양고추 멸치 다대기, 500g, 2개', false], // 12/11: 양념
+  ['이광석장인 양념깻잎, 1kg, 1팩', true],
 ] as [string, boolean][])
   if (!new RegExp(BANCHAN_NOT, 'i').test(n) !== want) fail(`반찬 시험 실패: ${n} (기대 ${want})`);
 
