@@ -48,6 +48,8 @@ const CASES: [string, string, boolean][] = [
   ['pork-belly', '육중대 듀록 돼지 삼겹살, 500g, 4개', false],
   ['pork-belly', '한돈 대패 삼겹살, 1kg', true],
   ['pork-neck', '육즙 가득 한돈 목살, 500g', true], // 12/07
+  ['pork-neck', '한돈 목살 양념구이, 500g', false], // 12/14: 돼지고기 전체 목록도 보면서 양념육은 계속 제외
+  ['pork-neck', '국내산 한돈 목살 구이용, 1kg', true], // 12/14
   ['mixed-grain', '국산 혼합 17곡, 1kg, 2개', true],
   ['laver', '예맛 구운 감태김, 4g, 12봉, 2개', false], // 12/04
   ['laver', '예맛 두번 구운 김밥김, 66g, 10매, 3봉, 1개', true],
