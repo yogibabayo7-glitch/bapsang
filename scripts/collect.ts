@@ -214,6 +214,18 @@ export async function collect(fetchRows: FetchRows, opts: { day?: string; now?: 
   }
   console.log('survey day', day);
 
+  // KAMIS가 가끔 최신 조사일을 덜 채워 돌려줘서 더 옛날 날짜로 되돌아가는 일이 있어요(12/16→12/15).
+  // 날짜를 직접 준 게 아니면, 이미 저장된 것보다 옛날 날짜로는 덮어쓰지 않아요.
+  if (!opts.day) {
+    try {
+      const prevDay = JSON.parse(readFileSync(`${OUT}/latest.json`, 'utf8')).date as string;
+      if (prevDay && prevDay > day) {
+        console.log(`찾은 조사일 ${day}이 저장된 ${prevDay}보다 옛날이에요. 기존 데이터를 그대로 둬요.`);
+        return null;
+      }
+    } catch {}
+  }
+
   const regionCodes = [...Object.keys(SURVEY_CITIES), NATIONAL];
   const byRegion = new Map<string, Row[]>();
   for (const region of regionCodes) {
