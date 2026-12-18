@@ -67,6 +67,9 @@ export const kamisFetch: FetchRows = async (region, cat, day) => {
       return items.filter((x: unknown) => typeof x === 'object');
     } catch (e) {
       if (String(e).includes('오류코드') && !String(e).includes('001')) throw e;
+      // 연결 실패 등도 이유를 남겨요 (주소에 인증키가 있어 오류 종류만)
+      const err = e as Error & { cause?: { code?: string } };
+      noteEmpty(`실패 ${err.name} ${err.cause?.code ?? ''}`.trim());
       await sleep(2000 * (attempt + 1));
     }
   }
@@ -267,6 +270,7 @@ export async function collect(fetchRows: FetchRows, opts: { day?: string; now?: 
   const day = opts.day ?? (await findSurveyDay(fetchRows));
   if (!day) {
     console.log('조사된 날을 찾지 못했어요. 이번엔 건너뛰어요.');
+    if (emptySeen.size) console.log('빈 응답 모양:', JSON.stringify([...emptySeen]));
     return null;
   }
   console.log('survey day', day);
