@@ -28,6 +28,16 @@ const ok = (id: string, name: string) => {
 
 // [품목, 상품 이름, 통과해야 하나]
 const CASES: [string, string, boolean][] = [
+  ['baby-cabbage', '알배기 쌈배추, 직수입, 업소용, 식자재용, 10kg, 12통 내외, 1박스', false], // 12/18
+  ['baby-cabbage', '국내산 특품 알배기 배추, 8kg, 12개입, 1박스', true],
+  ['almond', 'HBAF 미니 군옥수수맛 아몬드, 20g, 15개', false], // 12/18
+  ['almond', 'HBAF 아몬드 맛보기 세트, 40g, 10봉', false], // 12/18
+  ['almond', '산과들에 생아몬드, 500g, 2봉, 1세트', true],
+  ['brown-rice', '꼭곡 씻어나온 저당 국내산 현미, 1kg, 1개', false], // 12/18
+  ['brown-rice', '유기농 현미, 4kg, 1개', true],
+  ['orange', '네이블오렌지, 대과, 230g, 25과, 1개', true], // 12/18: 과일 전체 목록도 보면서
+  ['orange', '제주 햇 노지감귤, 로얄과-소과, 9kg, 1개', false],
+  ['beef-tenderloin', '한우 안심 양념구이, 300g', false], // 12/18: 소고기 전체 목록도 보면서 양념육은 계속 제외
   ['bell-pepper', '푸오리 디 부스타 구운 피망, 100g, 1개', false], // 12/08
   ['bell-pepper', '국내산 피망 반홍 혼합, 10kg, 1개', true],
   ['pork-belly', 'FlyFarm 보리먹인 숙성 흑돼지 벌집삼겹살, 1kg, 4개', false], // 12/08

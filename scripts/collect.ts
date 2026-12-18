@@ -28,6 +28,10 @@ const num = (v?: string) => {
 export const NATIONAL = 'nat';
 
 // ── KAMIS 호출 ──
+// 빈 응답이 어떤 모양으로 몇 번 왔는지 (로그용)
+const emptySeen = new Map<string, number>();
+const noteEmpty = (why: string) => emptySeen.set(why, (emptySeen.get(why) ?? 0) + 1);
+
 export const kamisFetch: FetchRows = async (region, cat, day) => {
   const key = process.env.KAMIS_CERT_KEY;
   const id = process.env.KAMIS_CERT_ID;
@@ -51,11 +55,15 @@ export const kamisFetch: FetchRows = async (region, cat, day) => {
       const d = json?.data;
       if (Array.isArray(d) && typeof d[0] === 'string') {
         // 오류코드 ("001" = 데이터 없음, 그 외는 인증 등 문제)
-        if (d[0] === '001') return [];
+        if (d[0] === '001') {
+          noteEmpty('코드 001');
+          return [];
+        }
         throw new Error(`KAMIS 오류코드 ${d[0]}`);
       }
       if (d?.error_code && d.error_code !== '000') throw new Error(`KAMIS 오류코드 ${d.error_code}`);
       const items = Array.isArray(d) ? d : Array.isArray(d?.item) ? d.item : d?.item ? [d.item] : [];
+      if (!items.length) noteEmpty(`빈 응답 ${JSON.stringify(d ?? Object.keys(json ?? {})).slice(0, 60)}`);
       return items.filter((x: unknown) => typeof x === 'object');
     } catch (e) {
       if (String(e).includes('오류코드') && !String(e).includes('001')) throw e;
@@ -99,6 +107,51 @@ export function parseRow(r: Raw, cat: string): Row {
   };
 }
 
+// ── 여러 지역을 빠짐없이 받기 ──
+// 12/18: 12/14부터 KAMIS가 조사값이 있는데도 빈 답을 자주 줘서(서울 103개 → 10개) 지역 시세가 많이 비었어요.
+// 빈 답이 온 (지역, 부류)는 모아서 다시 받아요. 최근 기록에 한 번도 없던 조합(의정부 과일 등)은 원래 조사가 없는 것이라 다시 안 받아요.
+const RETRY_WAIT = Number(process.env.RETRY_WAIT_MS ?? 4000);
+const RETRY_ROUNDS = 8;
+const deadline = Date.now() + 22 * 60000; // 작업 제한(30분) 안에 끝나게
+
+function expectedPairs(): Set<string> {
+  const catOf = new Map<string, string>(CATALOG.map((e) => [e.id, `${e.code[0]}00`]));
+  const out = new Set<string>();
+  if (!existsSync(SNAP)) return out;
+  for (const f of readdirSync(SNAP).filter((x) => x.endsWith('.json')).sort().slice(-20)) {
+    const { q } = JSON.parse(readFileSync(`${SNAP}/${f}`, 'utf8')) as { q: Record<string, Record<string, number>> };
+    for (const [rg, m] of Object.entries(q)) for (const id of Object.keys(m)) if (catOf.has(id)) out.add(`${rg}/${catOf.get(id)}`);
+  }
+  return out;
+}
+
+export async function pull(fetchRows: FetchRows, regions: string[], day: string): Promise<Map<string, Row[]>> {
+  const got = new Map<string, Row[]>();
+  const expected = expectedPairs();
+  let todo = regions.flatMap((region) => CATS.map((cat) => ({ region, cat })));
+  for (let round = 0; round <= RETRY_ROUNDS && todo.length; round++) {
+    if (round) {
+      if (Date.now() > deadline) break;
+      console.log(`빈 답 ${todo.length}건 다시 받기 (${round}번째)`);
+      await sleep(RETRY_WAIT);
+    }
+    const left: typeof todo = [];
+    for (const t of todo) {
+      if (round && Date.now() > deadline) {
+        left.push(t);
+        continue;
+      }
+      const raw = await fetchRows(t.region, t.cat, day);
+      if (raw?.length) got.set(`${t.region}/${t.cat}`, raw.map((r) => parseRow(r, t.cat)));
+      else if (raw === null || expected.has(`${t.region}/${t.cat}`)) left.push(t);
+    }
+    todo = left;
+  }
+  if (todo.length) console.log(`⚠ ${day} 끝내 못 받은 것 ${todo.length}건: ${todo.map((t) => `${t.region}/${t.cat}`).join(' ')}`);
+  if (emptySeen.size) console.log('빈 응답 모양:', JSON.stringify([...emptySeen]));
+  return new Map(regions.map((rg) => [rg, CATS.flatMap((cat) => got.get(`${rg}/${cat}`) ?? [])]));
+}
+
 // ── 오늘 조사된 날 찾기 (당일 가격이 아직 안 올라왔으면 하루씩 앞으로) ──
 function kstDay(offset = 0) {
   return new Date(Date.now() + 9 * 3600000 - offset * 86400000).toISOString().slice(0, 10);
@@ -116,7 +169,11 @@ export async function findSurveyDay(fetchRows: FetchRows, start = kstDay()): Pro
     const day = d.toISOString().slice(0, 10);
     if (!isWeekday(day)) continue;
     checked++;
-    const rows = (await fetchRows('1101', '200', day)) ?? [];
+    let rows = (await fetchRows('1101', '200', day)) ?? [];
+    for (let i = 0; i < 3 && !rows.length; i++) {
+      await sleep(RETRY_WAIT); // 12/18: 있는 날인데도 빈 답이 올 때가 있어 다시 물어봐요
+      rows = (await fetchRows('1101', '200', day)) ?? [];
+    }
     const filled = rows.map((r) => parseRow(r, '200')).filter((r) => r.now).length;
     console.log('probe', day, `${filled}/${rows.length}`);
     if (rows.length && filled / rows.length >= 0.5) return day;
@@ -227,16 +284,8 @@ export async function collect(fetchRows: FetchRows, opts: { day?: string; now?: 
   }
 
   const regionCodes = [...Object.keys(SURVEY_CITIES), NATIONAL];
-  const byRegion = new Map<string, Row[]>();
-  for (const region of regionCodes) {
-    const rows: Row[] = [];
-    for (const cat of CATS) {
-      const raw = await fetchRows(region, cat, day);
-      if (raw) rows.push(...raw.map((r) => parseRow(r, cat)));
-    }
-    byRegion.set(region, rows);
-    console.log(region, rows.length);
-  }
+  const byRegion = await pull(fetchRows, regionCodes, day);
+  for (const [region, rows] of byRegion) console.log(region, rows.length);
 
   // 품종·등급 고르기는 도시별 조사 기준으로 (전국 평균 줄은 고를 때 빼요)
   const chosen = chooseItems(new Map([...byRegion].filter(([rg]) => rg !== NATIONAL)));
@@ -249,6 +298,26 @@ export async function collect(fetchRows: FetchRows, opts: { day?: string; now?: 
       const r = rows.find((x) => x.code === c.entry.code && x.kind === c.kind && x.rank === c.rank && x.now);
       if (r) q[region][c.entry.id] = KEYS.map((k) => r[k] ?? null);
     }
+  }
+
+  // 같은 조사일을 앞서 받은 기록이 있으면, 이번에 비어 온 칸만 그 값으로 채워요 (12/18: 받을 때마다 다른 칸이 비어 와서)
+  if (existsSync(`${SNAP}/${day}.json`)) {
+    const same = (JSON.parse(readFileSync(`${SNAP}/${day}.json`, 'utf8')) as { q: Record<string, Record<string, number>> }).q;
+    let old: { date?: string; q?: typeof q } = {};
+    try {
+      old = JSON.parse(readFileSync(`${OUT}/latest.json`, 'utf8'));
+    } catch {}
+    const ids = new Set(chosen.map((c) => c.entry.id));
+    let kept = 0;
+    for (const region of regionCodes) {
+      for (const [id, p] of Object.entries(same[region] ?? {})) {
+        if (!ids.has(id) || q[region][id]) continue;
+        const full = old.date === day ? old.q?.[region === NATIONAL ? 'all' : region]?.[id] : undefined;
+        q[region][id] = full && full[0] === Math.round(p) ? KEYS.map((_, i) => full[i] ?? null) : KEYS.map((_, i) => (i ? null : p));
+        kept++;
+      }
+    }
+    if (kept) console.log(`같은 날 앞서 받은 값 ${kept}건을 이어 써요`);
   }
 
   // '1일 전' 가격이 비어 있으면 우리가 저장해 둔 직전 조사일 가격으로 채워요
@@ -287,12 +356,7 @@ export async function collect(fetchRows: FetchRows, opts: { day?: string; now?: 
       const probe = ((await fetchRows('1101', '200', pd)) ?? []).map((r) => parseRow(r, '200')).filter((r) => r.now);
       if (probe.length < 5) continue;
       const pq: Record<string, Record<string, number>> = {};
-      for (const region of regionCodes) {
-        const rows: Row[] = [];
-        for (const cat of CATS) {
-          const raw = await fetchRows(region, cat, pd);
-          if (raw) rows.push(...raw.map((r) => parseRow(r, cat)));
-        }
+      for (const [region, rows] of await pull(fetchRows, regionCodes, pd)) {
         pq[region] = {};
         for (const c of chosen) {
           const r = rows.find((x) => x.code === c.entry.code && x.kind === c.kind && x.rank === c.rank && x.now);
@@ -309,12 +373,9 @@ export async function collect(fetchRows: FetchRows, opts: { day?: string; now?: 
     const file = `${dirOf(d)}/${d}.json`;
     const rec = JSON.parse(readFileSync(file, 'utf8')) as { date: string; q: Record<string, Record<string, number>> };
     if (rec.q[NATIONAL] && Object.keys(rec.q[NATIONAL]).length) return;
-    const rows: Row[] = [];
+    let rows: Row[] = [];
     try {
-      for (const cat of CATS) {
-        const raw = await fetchRows(NATIONAL, cat, d);
-        if (raw) rows.push(...raw.map((r) => parseRow(r, cat)));
-      }
+      rows = (await pull(fetchRows, [NATIONAL], d)).get(NATIONAL) ?? [];
     } catch (e) {
       console.log('전국 과거 값 받기 실패', d, e);
       return;
@@ -465,6 +526,13 @@ export async function collect(fetchRows: FetchRows, opts: { day?: string; now?: 
   }
   writeFileSync(`${SNAP}/${day}.json`, JSON.stringify({ date: day, q: snap }));
 
+  // 지역이 많이 비었는지 한눈에 (평소의 70%가 안 되면 ⚠)
+  const cells = (m: Record<string, Record<string, unknown>>) => regionCodes.reduce((a, rg) => a + Object.keys(m[rg] ?? {}).length, 0);
+  const usual = Math.max(0, ...recent.map((s) => cells(s.q)));
+  const have = cells(snap);
+  const thin = usual > 0 && have < usual * 0.7;
+  console.log(`${thin ? '⚠ ' : ''}지역별 값 ${have}칸 (최근 많을 때 ${usual}칸)`);
+
   const files = readdirSync(SNAP).filter((f) => f.endsWith('.json')).sort().slice(-HIST_DAYS);
   const snaps = files.map((f) => JSON.parse(readFileSync(`${SNAP}/${f}`, 'utf8')) as { date: string; q: typeof snap });
   mkdirSync(`${OUT}/hist`, { recursive: true });
@@ -480,6 +548,15 @@ export async function collect(fetchRows: FetchRows, opts: { day?: string; now?: 
 
   // 앱에서 고르지 않는 조사 도시(청주 등)는 묶음 지역 계산에만 쓰고 파일에서는 빼요
   for (const code of regionCodes) if (!REGIONS.some((r) => r.id === code)) delete q[code];
+  // 지난 날짜를 다시 받은 것이거나 새 조사일이 아직 많이 비었으면, 기록(스냅샷)만 쌓고 앱 화면 시세는 그대로 둬요
+  let shown = '';
+  try {
+    shown = JSON.parse(readFileSync(`${OUT}/latest.json`, 'utf8')).date;
+  } catch {}
+  if (shown && (shown > day || (thin && shown !== day))) {
+    console.log(`기록만 저장: ${day} (앱은 ${shown} 그대로)`);
+    return latest;
+  }
   writeFileSync(`${OUT}/latest.json`, JSON.stringify(latest));
   console.log(`done: ${day}, 품목 ${items.length}개, 지역 ${regions.length - 1}곳, 기록 ${snaps.length}일`);
   return latest;
