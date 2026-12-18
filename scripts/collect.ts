@@ -63,7 +63,13 @@ export const kamisFetch: FetchRows = async (region, cat, day) => {
       }
       if (d?.error_code && d.error_code !== '000') throw new Error(`KAMIS 오류코드 ${d.error_code}`);
       const items = Array.isArray(d) ? d : Array.isArray(d?.item) ? d.item : d?.item ? [d.item] : [];
-      if (!items.length) noteEmpty(`빈 응답 ${JSON.stringify(d ?? Object.keys(json ?? {})).slice(0, 60)}`);
+      // 12/18: KAMIS가 가격(data) 대신 서버 오류 안내({status, error, …})를 줄 때가 있어요 → '조사값 없음'이 아니라 실패로 보고 다시 받아요
+      if (d === undefined) {
+        noteEmpty(`서버 오류 안내 ${json?.status ?? ''} ${json?.errorCode ?? json?.error ?? ''}`.trim().slice(0, 80));
+        await sleep(2000 * (attempt + 1));
+        continue;
+      }
+      if (!items.length) noteEmpty(`빈 응답 ${JSON.stringify(d).slice(0, 60)}`);
       return items.filter((x: unknown) => typeof x === 'object');
     } catch (e) {
       if (String(e).includes('오류코드') && !String(e).includes('001')) throw e;
@@ -118,7 +124,8 @@ const RETRY_ROUNDS = 8;
 const deadline = Date.now() + 22 * 60000; // 작업 제한(30분) 안에 끝나게
 
 function expectedPairs(): Set<string> {
-  const catOf = new Map<string, string>(CATALOG.map((e) => [e.id, `${e.code[0]}00`]));
+  // KAMIS 품목번호 첫 자리 = 부류, 축산물만 네 자리(4301 소고기 등)라 500
+  const catOf = new Map<string, string>(CATALOG.map((e) => [e.id, e.code.length === 4 ? '500' : `${e.code[0]}00`]));
   const out = new Set<string>();
   if (!existsSync(SNAP)) return out;
   for (const f of readdirSync(SNAP).filter((x) => x.endsWith('.json')).sort().slice(-20)) {
