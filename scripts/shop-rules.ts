@@ -251,6 +251,8 @@ const CASES: [string, string, boolean][] = [
   ['mackerel', '국내산 가시없는 고등어, 600g, 1개', false],
   ['mackerel', '오아시스 손질 푸른바다 고등어, 360g, 1개', true],
   ['squid', '국내산 손질 갑오징어, 400g, 2-3미, 1개', false],
+  ['squid', '맛투데이 냉동 무늬 오징어회, 200g, 2개', false],
+  ['squid', '국내산 손질오징어, 230g 이상, 1미', true],
   ['squid', '한잔푸드 국내산 동해안 활 오징어, 1kg, 1개', true],
   ['scallop', '물고기삼촌 자숙 가리비살, 1kg, 1개', false],
   ['grape', '씨없는 크림슨 적포도, 1kg, 1박스', false], // 12/01
