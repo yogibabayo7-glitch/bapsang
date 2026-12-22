@@ -28,6 +28,9 @@ const ok = (id: string, name: string) => {
 
 // [품목, 상품 이름, 통과해야 하나]
 const CASES: [string, string, boolean][] = [
+  ['pineapple', '감숙왕 파인애플, 1.1kg 내외, 1개', true], // 12/22: 과일 전체 목록도 보면서
+  ['pineapple', '델몬트 파인애플 슬라이스 통조림, 836g, 1개', false],
+  ['pineapple', '파인애플 망고 혼합 냉동과일, 1kg', false],
   ['baby-cabbage', '알배기 쌈배추, 직수입, 업소용, 식자재용, 10kg, 12통 내외, 1박스', false], // 12/18
   ['baby-cabbage', '국내산 특품 알배기 배추, 8kg, 12개입, 1박스', true],
   ['almond', 'HBAF 미니 군옥수수맛 아몬드, 20g, 15개', false], // 12/18
