@@ -319,6 +319,11 @@ const CASES: [string, string, boolean][] = [
   ['peanut', '대성농협 생알땅콩, 고소한, 1kg, 2개', true],
   ['gulbi', '찐보리굴비, 특대, 내장제거, 10팩, 1박스', false],
   ['gulbi', '해림참바다 영광 법성포 굴비, 30마리, 1.9kg', true],
+  // 12/25 아침 점검: 멜론에 미국산 허니듀, 오징어에 오징어입(부속)
+  ['melon', '허니듀 멜론, 고당도, 미국산, 2.2kg, 1개', false],
+  ['melon', '싱싱햇 국내산 머스크멜론, 4kg, 2-4수, 1박스', true],
+  ['squid', '건어물천국 쫄깃한 오징어입, 급냉, 1kg, 1개', false],
+  ['squid', '손질 오징어, 4-6미, 600g, 1개', true],
 ];
 for (const [id, name, want] of CASES) {
   if (!SHOP_RULES[id]) continue;
