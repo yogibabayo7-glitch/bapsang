@@ -326,6 +326,9 @@ const CASES: [string, string, boolean][] = [
   ['melon', '싱싱햇 국내산 머스크멜론, 4kg, 2-4수, 1박스', true],
   ['squid', '건어물천국 쫄깃한 오징어입, 급냉, 1kg, 1개', false],
   ['squid', '손질 오징어, 4-6미, 600g, 1개', true],
+  // 12/30 아침 점검: 생강에 건조 생강(가공)
+  ['ginger', '국내산 건조 생강, 300g, 1개', false],
+  ['ginger', '국내산 햇 흙생강, 1kg, 1개', true],
 ];
 for (const [id, name, want] of CASES) {
   if (!SHOP_RULES[id]) continue;

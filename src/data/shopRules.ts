@@ -62,7 +62,7 @@ export const SHOP_RULES: Record<string, ShopRule> = {
     not: '다진|간마늘|흑마늘|구운|절임|장아찌|냉동|편마늘|슬라이스|종구|진액|' + PROC,
     kr: true,
   },
-  ginger: { cats: ['뿌리채소 > 생강'], must: '생강', not: '생강차|생강청|편강|절임|진액|티백|종강|씨생강|초생강|' + PROC, kr: true },
+  ginger: { cats: ['뿌리채소 > 생강'], must: '생강', not: '생강차|생강청|편강|절임|진액|티백|종강|씨생강|초생강|건조|말린|' + PROC, kr: true }, // 12/30: '건조 생강'(가공) 섞였음
   carrot: { cats: ['뿌리채소 > 당근'], must: '당근', not: '라페|케이크|케익|퓨레|칩|' + PROC },
   cucumber: { cats: ['열매채소 > 오이'], must: '오이', not: '피클|소박이|김치|오이지|무침|절임|노각|' + PROC },
   zucchini: { cats: ['열매채소 > 애호박(쥬키니)'], must: '애호박', not: '쥬키니|주키니|돼지호박|냉동|건조|말린|볶음|' + PROC },
